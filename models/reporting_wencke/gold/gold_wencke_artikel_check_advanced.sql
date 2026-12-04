@@ -6,14 +6,10 @@
     )
 }}
 
--- Neues dbt-Modell: gold_wencke_artikelvergleich_kategorien.sql
--- QUELLE: bestehendes dbt-Modell, das in Power BI als Dim_Artikel_Check geladen wird.
--- ACHTUNG: Falls dein tatsächlicher Modell-Dateiname anders heißt,
---          unten einmal den ref('gold_wencke_artikel_check') anpassen.
---
--- 36 Zeilen je Artikel (eine je Kategorie), vier Mandantenspalten,
--- Match, numerischer Matchscore und vier vorberechnete Hintergrundfarben.
--- Der bestehende Artikel-Check bleibt unangetastet.
+-- Eine Zeile pro Artikel und Kategorie (36 Kategorien).
+-- Vier Mandanten, Match, Matchscore, vier Hintergrundfarben
+-- und vier unabhängige Verfügbarkeitsfilter für Power BI.
+-- Der bestehende Artikel-Check bleibt unverändert.
 
 {% set kategorien = [
     ('Ohne Temp.grenze?', 'art_artikel_ohne_temperaturgrenze', none, 'art_artikel_ohne_temperaturgrenze_matchscore'),
@@ -59,7 +55,7 @@ WITH normalisiert AS (
         a.art_artikelnummer AS artikelnummer,
         a.hat_bestand,
 
-        -- Hilfsfelder nur zur Farbberechnung; nicht in der Zieltabelle ausgegeben
+        -- Status pro Artikel und Mandant, verfügbar auf allen Kategoriezeilen.
         a.verfuegbar_32,
         a.verfuegbar_36,
         a.verfuegbar_39,
@@ -80,8 +76,7 @@ WITH normalisiert AS (
 
     FROM {{ ref('gold_wencke_artikel_check') }} a
 
-    -- PostgreSQL-Äquivalent zum DAX CROSSJOIN + SWITCH.
-    -- Die Werte werden bei der dbt-Materialisierung einmal berechnet.
+    -- PostgreSQL-Äquivalent zu DAX CROSSJOIN + SWITCH.
     CROSS JOIN LATERAL (
         VALUES
         {% for label, feld, match_feld, score_feld in kategorien %}
@@ -97,8 +92,14 @@ WITH normalisiert AS (
         ){% if not loop.last %},{% endif %}
         {% endfor %}
     ) AS kv (
-        kategorie_sort, kategorie,
-        lloyd, nonne, glasofix, vms, match_text, matchscore
+        kategorie_sort,
+        kategorie,
+        lloyd,
+        nonne,
+        glasofix,
+        vms,
+        match_text,
+        matchscore
     )
 )
 
@@ -107,13 +108,22 @@ SELECT
     v.hat_bestand AS "hat_bestand",
     v.kategorie AS "Kategorie",
     v.kategorie_sort AS "Kategorie_Sort",
+
     v.lloyd AS "Lloyd",
     v.nonne AS "Nonne",
     v.glasofix AS "Glasofix",
     v.vms AS "VMS",
+
     v.match_text AS "Match",
     v.matchscore AS "Matchscore",
-    -- Farbregeln werden für alle vier Mandanten identisch kompiliert
+
+    -- Unabhängige Ja/Nein-Slicer: gelten pro Artikel auf ALLEN Kategoriezeilen.
+    CASE WHEN COALESCE(v.verfuegbar_32, 0) = 1 THEN 'Ja' ELSE 'Nein' END AS "Lloyd_Verfuegbar_Filter",
+    CASE WHEN COALESCE(v.verfuegbar_36, 0) = 1 THEN 'Ja' ELSE 'Nein' END AS "Nonne_Verfuegbar_Filter",
+    CASE WHEN COALESCE(v.verfuegbar_39, 0) = 1 THEN 'Ja' ELSE 'Nein' END AS "Glasofix_Verfuegbar_Filter",
+    CASE WHEN COALESCE(v.verfuegbar_42, 0) = 1 THEN 'Ja' ELSE 'Nein' END AS "VMS_Verfuegbar_Filter",
+
+    -- Farbregeln für alle vier Mandanten (Rot > Grau > Blau > Grün).
     {% for mandant_name, mandant_id, mandant_key in [
         ('Lloyd', 32, 'lloyd'),
         ('Nonne', 36, 'nonne'),
@@ -133,7 +143,6 @@ SELECT
             THEN '#DCEAF8'
         WHEN v.kategorie IN ('EK. netto', 'VK 1', 'VK 2', 'VK 3') THEN
             CASE
-                -- PostgreSQL CAST nur bei gültigem Dezimalwert ausführen.
                 WHEN BTRIM(v.{{ mandant_key }}) ~ '^-?[0-9]+([.,][0-9]+)?$'
                  AND BTRIM(v.match_text) ~ '^-?[0-9]+([.,][0-9]+)?$' THEN
                     CASE

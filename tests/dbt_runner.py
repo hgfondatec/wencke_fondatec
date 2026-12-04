@@ -66,7 +66,6 @@ JOBS = {
             # Hauptmodelle
             "+gold_wencke_facts_belege_positionen "
             "+gold_wencke_facts_belege_positionen_reklamation "
-            "+gold_wencke_artikel_sortimentpreise_combined "
             "+gold_wencke_facts_nl_analyse "
             "+gold_wencke_facts_liefertreue "
             "+gold_wencke_artikel_abc_analyse "

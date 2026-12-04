@@ -49,6 +49,9 @@ values_long AS (
             ('art_bezeichnung_3', s.art_bezeichnung_3::text),
             ('art_bezeichnung_4', s.art_bezeichnung_4::text),
 
+            ('art_gewicht', s.art_gewicht::text),
+            ('art_gewicht_brutto', s.art_gewicht_brutto::text),
+
             ('art_artikel_ohne_temperaturgrenze', s.art_artikel_ohne_temperaturgrenze::text),
             ('art_temperaturgrenze_vorhanden', s.art_temperaturgrenze_vorhanden::text),
 
@@ -176,6 +179,14 @@ golden_values AS (
         MAX(value) FILTER (
             WHERE field_name = 'art_bezeichnung_4'
         ) AS art_bezeichnung_4,
+
+        MAX(value) FILTER (
+            WHERE field_name = 'art_gewicht'
+        ) AS art_gewicht,
+
+        MAX(value) FILTER (
+            WHERE field_name = 'art_gewicht_brutto'
+        ) AS art_gewicht_brutto,                
 
         MAX(value) FILTER (
             WHERE field_name = 'art_artikel_ohne_temperaturgrenze'
@@ -557,6 +568,9 @@ SELECT
     g.art_bezeichnung_2,
     g.art_bezeichnung_3,
     g.art_bezeichnung_4,
+
+    g.art_gewicht,
+    g.art_gewicht_brutto,
 
     -- ========================================================
     -- TEMPERATUR

@@ -17,7 +17,6 @@ sources:
       - name: m36idbid0234
       - name: m36idbid0236 
       - name: m36idbid0136
-      - name: m36stupre_dwh 
        # M38
       - name: m38adrgrp
       - name: m38fil
@@ -65,6 +64,7 @@ sources:
       - name: wencke_lv_belege_versand
       - name: wencke_lv_vertreter
       - name: wencke_lv_warengruppen
+      - name: wencke_lv_stuetzungen
 
 
   - name: reporting
@@ -74,3 +74,4 @@ sources:
     tables:
       - name: wencke_gold_pflichtkategorien
         description: "Wencke Pflichtkategorien"
+      - name: raw_wencke_adressart

@@ -17,6 +17,8 @@ WITH artikel AS (
         art_bezeichnung_2,
         art_bezeichnung_3,
         art_bezeichnung_4,
+        art_gewicht,
+        art_gewicht_brutto,
 
         -- Kategorienummern
         art_hauptkategorie_id,
@@ -155,6 +157,9 @@ SELECT
     a.art_bezeichnung_2,
     a.art_bezeichnung_3,
     a.art_bezeichnung_4,
+
+    a.art_gewicht,
+    a.art_gewicht_brutto,
 
     -- ==================================================
     -- TEMPERATUR

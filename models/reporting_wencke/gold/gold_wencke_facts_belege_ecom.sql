@@ -13,6 +13,7 @@ WITH belege AS (
         bel_date,
         bel_herkunft,
         bel_ecom_id,
+        adress_key,
         SUM(rechnung_umsatz_vor_bonus_calc) AS umsatz
     FROM {{ ref('gold_wencke_facts_belege_positionen') }} b
     GROUP BY
@@ -20,7 +21,8 @@ WITH belege AS (
         mandant,
         bel_date,
         bel_herkunft,
-        bel_ecom_id
+        bel_ecom_id,
+        adress_key
 ),
 
 basis AS (
@@ -30,6 +32,7 @@ basis AS (
         bel_ecom_id,
         bel_herkunft,
         umsatz,
+        adress_key,
         CASE bel_herkunft::text
             WHEN '1' THEN 'Telefon'
             WHEN '2' THEN 'Fax'
@@ -131,6 +134,7 @@ SELECT
     monat,
     bel_herkunft AS herkunft_nr,
     herkunft,
+    adress_key,
 
     -- Gesamtumsatz
     SUM(umsatz) AS umsatz,
@@ -158,7 +162,8 @@ GROUP BY
     mandant,
     monat,
     bel_herkunft,
-    herkunft
+    herkunft,
+    adress_key
 ORDER BY
     mandant,
     monat,
