@@ -20,6 +20,7 @@ SELECT
     bel_date,
     bel_project_nr,
     bel_oe_5,
+    bel_oe_6,
     bel_beleg_bonus,
     bel_filiale,
     bel_liefernde_filiale,

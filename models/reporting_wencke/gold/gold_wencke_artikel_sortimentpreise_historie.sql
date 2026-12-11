@@ -54,18 +54,107 @@ WITH sortimentpreise AS (
 
     FROM {{ ref('bronze_wencke_artikel_sortimentpreise') }} sp
 
+),
+
+-- Eindeutige Preisstände je Gültigkeitsbeginn
+preisstaende AS (
+
+    SELECT
+        mandant,
+        adr_nr,
+        artikel,
+        gueltig_ab,
+
+        CASE
+            WHEN COUNT(DISTINCT kunde_vk) = 1
+                THEN MAX(kunde_vk)
+            ELSE NULL
+        END AS kunde_vk
+
+    FROM sortimentpreise
+
+    WHERE gueltig_ab IS NOT NULL
+      AND adr_nr IS NOT NULL
+      AND artikel IS NOT NULL
+
+    GROUP BY
+        mandant,
+        adr_nr,
+        artikel,
+        gueltig_ab
+
+),
+
+-- Vorherigen Preis ermitteln
+preisentwicklung AS (
+
+    SELECT
+        *,
+
+        LAG(kunde_vk) OVER preis_window
+            AS vorheriger_kunde_vk,
+
+        LAG(gueltig_ab) OVER preis_window
+            AS vorheriger_gueltig_ab
+
+    FROM preisstaende
+
+    WINDOW preis_window AS (
+
+        PARTITION BY
+            mandant,
+            adr_nr,
+            artikel
+
+        ORDER BY
+            gueltig_ab ASC
+
+    )
+
 )
 
 SELECT
-    *,
+    sp.*,
 
-    preis_status = 'Gültig'
+    -- Gültigkeitsflags
+    sp.preis_status = 'Gültig'
         AS ist_heute_gueltig,
 
-    preis_status = 'Abgelaufen'
+    sp.preis_status = 'Abgelaufen'
         AS ist_abgelaufen,
 
-    preis_status = 'Zukünftig'
-        AS ist_zukuenftig
+    sp.preis_status = 'Zukünftig'
+        AS ist_zukuenftig,
 
-FROM sortimentpreise
+    -- Historien-Key für Power BI
+    CONCAT(
+        sp.adress_key,
+        '_',
+        sp.artikel_key
+    ) AS historie_key,
+
+    -- Vorheriger Preisstand
+    pe.vorheriger_kunde_vk,
+
+    pe.vorheriger_gueltig_ab,
+
+    -- Preisentwicklung absolut
+    pe.kunde_vk::numeric
+        - pe.vorheriger_kunde_vk::numeric
+        AS preisentwicklung_absolut,
+
+    -- Preisentwicklung prozentual
+    (
+        pe.kunde_vk::numeric
+        - pe.vorheriger_kunde_vk::numeric
+    )
+    / NULLIF(pe.vorheriger_kunde_vk::numeric, 0)
+        AS preisentwicklung_prozent
+
+FROM sortimentpreise sp
+
+LEFT JOIN preisentwicklung pe
+    ON sp.mandant = pe.mandant
+   AND sp.adr_nr = pe.adr_nr
+   AND sp.artikel = pe.artikel
+   AND sp.gueltig_ab = pe.gueltig_ab

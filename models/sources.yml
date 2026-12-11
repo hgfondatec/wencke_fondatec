@@ -65,6 +65,7 @@ sources:
       - name: wencke_lv_vertreter
       - name: wencke_lv_warengruppen
       - name: wencke_lv_stuetzungen
+      - name: wencke_lv_oe_ebenen
 
 
   - name: reporting

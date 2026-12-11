@@ -90,6 +90,13 @@ JOBS = {
         ],
     },
 
+    "kundenpreise": {
+        "stop_on_error": True,
+        "commands": [
+            ("run", " +gold_wencke_artikel_sortimentpreise_historie +gold_wencke_artikel_sortimentpreise --exclude +gold_wencke_facts_belege_positionen +gold_wencke_adressen +gold_wencke_artikel_attribute"),
+        ],
+    },
+
     "datum": {
             "stop_on_error": True,
             "commands": [

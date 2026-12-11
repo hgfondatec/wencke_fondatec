@@ -20,6 +20,49 @@ WITH basis AS (
         f.rohertrag_calc,
         f.rohertrag_vor_bonus_calc,
 
+        -- Anzeige Rechnungsadresse: Name + Straße + PLZ + Ort
+        CONCAT_WS(
+            ', ',
+            NULLIF(TRIM(a.adr_text), ''),
+            NULLIF(TRIM(a.adr_strasse), ''),
+            NULLIF(
+                TRIM(
+                    CONCAT_WS(
+                        ' ',
+                        NULLIF(TRIM(a.adr_plz), ''),
+                        NULLIF(TRIM(a.adr_ort), '')
+                    )
+                ),
+                ''
+            )
+        ) AS rechnungsadresse_anzeige,
+
+        -- Anzeige Lieferadresse: Name + Straße + Hausnummer + PLZ + Ort
+        CONCAT_WS(
+            ', ',
+            NULLIF(TRIM(f.lieferant_name1), ''),
+            NULLIF(
+                TRIM(
+                    CONCAT_WS(
+                        ' ',
+                        NULLIF(TRIM(f.lieferant_strasse), ''),
+                        NULLIF(TRIM(f.lieferant_hausnr), '')
+                    )
+                ),
+                ''
+            ),
+            NULLIF(
+                TRIM(
+                    CONCAT_WS(
+                        ' ',
+                        NULLIF(TRIM(f.lieferant_plz), ''),
+                        NULLIF(TRIM(f.lieferant_ort), '')
+                    )
+                ),
+                ''
+            )
+        ) AS lieferadresse_anzeige,
+
         -- Rechnungsadresse aus Adressstamm
         CONCAT_WS(
             ', ',
@@ -130,7 +173,24 @@ adressen_ohne_belege AS (
         0::numeric AS rechnung_umsatz_calc,
         0::numeric AS rechnung_umsatz_vor_bonus_calc,
         0::numeric AS rohertrag_calc,
-        0::numeric AS rohertrag_vor_bonus_calc
+        0::numeric AS rohertrag_vor_bonus_calc,
+
+        -- Anzeigespalte: Name + Straße + PLZ + Ort
+        CONCAT_WS(
+            ', ',
+            NULLIF(TRIM(a.adr_text), ''),
+            NULLIF(TRIM(a.adr_strasse), ''),
+            NULLIF(
+                TRIM(
+                    CONCAT_WS(
+                        ' ',
+                        NULLIF(TRIM(a.adr_plz), ''),
+                        NULLIF(TRIM(a.adr_ort), '')
+                    )
+                ),
+                ''
+            )
+        ) AS adresse_anzeige
 
     FROM reporting_wencke.gold_wencke_adressen a
 
@@ -169,7 +229,9 @@ alle_adressen AS (
         rechnung_umsatz_calc,
         rechnung_umsatz_vor_bonus_calc,
         rohertrag_calc,
-        rohertrag_vor_bonus_calc
+        rohertrag_vor_bonus_calc,
+
+        rechnungsadresse_anzeige AS adresse_anzeige
 
     FROM basis
 
@@ -189,7 +251,13 @@ alle_adressen AS (
         rechnung_umsatz_calc,
         rechnung_umsatz_vor_bonus_calc,
         rohertrag_calc,
-        rohertrag_vor_bonus_calc
+        rohertrag_vor_bonus_calc,
+
+        CASE
+            WHEN lieferadresse = 'Keine Lieferadresse hinterlegt'
+                THEN 'Keine Lieferadresse hinterlegt'
+            ELSE lieferadresse_anzeige
+        END AS adresse_anzeige
 
     FROM basis
 
@@ -238,7 +306,9 @@ normalisierte_adressen AS (
         rechnung_umsatz_calc,
         rechnung_umsatz_vor_bonus_calc,
         rohertrag_calc,
-        rohertrag_vor_bonus_calc
+        rohertrag_vor_bonus_calc,
+
+        adresse_anzeige
 
     FROM alle_adressen
 )
@@ -264,7 +334,11 @@ SELECT
         AS rohertrag_calc,
 
     SUM(rohertrag_vor_bonus_calc)
-        AS rohertrag_vor_bonus_calc
+        AS rohertrag_vor_bonus_calc,
+
+    -- Anzeigespalte ohne Veränderung der Granularität
+    MAX(NULLIF(adresse_anzeige, ''))
+        AS adresse_anzeige
 
 FROM normalisierte_adressen
 

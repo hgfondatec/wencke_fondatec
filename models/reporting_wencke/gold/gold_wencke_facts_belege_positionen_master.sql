@@ -35,7 +35,6 @@ WITH belege_positionen AS (
         b.bel_date,
         b.bel_nl_nachlieferung,
         b.bel_project_nr,
-        b.bel_oe_5,
         b.bel_beleg_bonus,
         CONCAT(b.bel_art,b.bel_beleg_gruppe) as bg_beleggruppe,
         b.bel_filiale,
@@ -44,6 +43,11 @@ WITH belege_positionen AS (
         'L' || LPAD(l.bel_updated_by_user::text, 3, '0') AS bel_lieferschein_ersteller,
         'R' || LPAD(l.bel_updated_by_user::text, 3, '0') AS bel_rechnung_updater,
         b.bel_versand_art,
+        b.bel_oe_5, 
+        oe_fuenf.oe_kurzbez as bel_oe_5_bezeichnung,
+
+        b.bel_oe_6, 
+        oe_sechs.oe_kurzbez as bel_oe_6_bezeichnung,
 
         br.rezept_variante,
 
@@ -118,6 +122,14 @@ WITH belege_positionen AS (
 
     LEFT JOIN {{ ref('bronze_wencke_belege_versand') }} ver
         ON ver.wencke_id = b.wencke_id
+
+    LEFT JOIN {{ ref('bronze_wencke_oeebenen') }} oe_fuenf
+        ON oe_fuenf.oe_nr = b.bel_oe_5 
+        AND oe_fuenf.mandant = b.mandant
+
+    LEFT JOIN {{ ref('bronze_wencke_oeebenen') }} oe_sechs
+        ON oe_sechs.oe_nr = b.bel_oe_5 
+        AND oe_sechs.mandant = b.mandant
 
     INNER JOIN {{ ref('silver_wencke_belege_positionen_gesamt') }} p
         ON b.wencke_id = p.bel_wencke_id
