@@ -31,6 +31,7 @@ WITH artikel AS (
         art_vk_1,
         art_vk_2,
         art_vk_3,
+        art_ean_code,
 
         art_herstellernummer,
         art_pauschalartikel,
@@ -143,6 +144,7 @@ SELECT
 
     a.art_divers_flag,
     a.art_ek_netto,
+    a.art_ean_code,
 
     a.art_vk_1,
     a.art_vk_2,

@@ -86,35 +86,35 @@ SELECT
              AND adr_text_letzter_wert IS NOT NULL
         THEN 1
         ELSE 0
-    END AS adr_text_änderung,
+    END AS adr_text_aenderung,
 
     CASE
         WHEN vertreter IS DISTINCT FROM vertreter_letzter_wert
              AND vertreter_letzter_wert IS NOT NULL
         THEN 1
         ELSE 0
-    END AS vertreter_änderung,
+    END AS vertreter_aenderung,
 
     CASE
         WHEN p1 IS DISTINCT FROM p1_letzter_wert
              AND p1_letzter_wert IS NOT NULL
         THEN 1
         ELSE 0
-    END AS p1_änderung,
+    END AS p1_aenderung,
 
     CASE
         WHEN p2 IS DISTINCT FROM p2_letzter_wert
              AND p2_letzter_wert IS NOT NULL
         THEN 1
         ELSE 0
-    END AS p2_änderung,
+    END AS p2_aenderung,
 
     CASE
         WHEN p3 IS DISTINCT FROM p3_letzter_wert
              AND p3_letzter_wert IS NOT NULL
         THEN 1
         ELSE 0
-    END AS p3_änderung,
+    END AS p3_aenderung,
 
     adr_text_letzter_wert,
     vertreter_letzter_wert,

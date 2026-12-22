@@ -36,6 +36,7 @@ sources:
       - name: tos_artikel_attribut
 
       #wencke
+      - name: wencke_lv_adressen_geo
       - name: wencke_lv_belege
       - name: wencke_lv_belege_reklamation
       - name: wencke_lv_belege_positionen
@@ -68,11 +69,12 @@ sources:
       - name: wencke_lv_oe_ebenen
 
 
+
   - name: reporting
     database: wenke
     schema: reporting
 
     tables:
-      - name: wencke_gold_pflichtkategorien
+      - name: raw_wencke_pflichtkategorien
         description: "Wencke Pflichtkategorien"
       - name: raw_wencke_adressart
