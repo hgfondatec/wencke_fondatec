@@ -49,6 +49,12 @@ WITH belege_positionen AS (
         b.bel_oe_6, 
         oe_sechs.oe_kurzbez as bel_oe_6_bezeichnung,
 
+        b.bel_oe_7, 
+        oe_sieben.oe_kurzbez as bel_oe_7_bezeichnung,
+
+        b.bel_oe_8, 
+        oe_acht.oe_kurzbez as bel_oe_8_bezeichnung,
+
         br.rezept_variante,
 
         p.pos_nr,
@@ -126,10 +132,22 @@ WITH belege_positionen AS (
     LEFT JOIN {{ ref('bronze_wencke_oeebenen') }} oe_fuenf
         ON oe_fuenf.oe_nr = b.bel_oe_5 
         AND oe_fuenf.mandant = b.mandant
+        AND oe_fuenf.oe_ebene = 5
 
     LEFT JOIN {{ ref('bronze_wencke_oeebenen') }} oe_sechs
-        ON oe_sechs.oe_nr = b.bel_oe_5 
+        ON oe_sechs.oe_nr = b.bel_oe_6 
         AND oe_sechs.mandant = b.mandant
+        AND oe_sechs.oe_ebene = 6
+
+    LEFT JOIN {{ ref('bronze_wencke_oeebenen') }} oe_sieben
+        ON oe_sieben.oe_nr = b.bel_oe_7 
+        AND oe_sieben.mandant = b.mandant
+        AND oe_sieben.oe_ebene = 7
+
+    LEFT JOIN {{ ref('bronze_wencke_oeebenen') }} oe_acht
+        ON oe_acht.oe_nr = b.bel_oe_8 
+        AND oe_acht.mandant = b.mandant
+        AND oe_acht.oe_ebene = 8
 
     INNER JOIN {{ ref('silver_wencke_belege_positionen_gesamt') }} p
         ON b.wencke_id = p.bel_wencke_id

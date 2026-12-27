@@ -199,20 +199,18 @@ ergebnis AS (
         )::numeric, 4) AS score_gesamt_bisher,
 
         -- Neues Scoring (100 %)
-        -- 30 % Umsatzentwicklung
+        -- 40 % Umsatzentwicklung
         -- 25 % Umsatz
-        -- 20 % ABC
-        -- 15 % Pflichtkategorien
-        --  5 % Besuchsdefizit
-        --  5 % letzter Besuch
+        -- 15 % ABC
+        -- 10 % Pflichtkategorien
+        -- 10 % Besuchsdefizit
         ROUND((
-              0.30 * COALESCE(score_entwicklung, 0)
+            0.40 * COALESCE(score_entwicklung, 0)
             + 0.25 * COALESCE(score_umsatz, 0)
-            + 0.20 * COALESCE(score_abc, 0)
-            + 0.15 * COALESCE(score_pflichtkategorien, 0)
-            + 0.05 * COALESCE(score_besuch, 0)
-            + 0.05 * COALESCE(score_letzter_besuch, 0)
-        )::numeric, 4) AS score_gesamt
+            + 0.15 * COALESCE(score_abc, 0)
+            + 0.10 * COALESCE(score_pflichtkategorien, 0)
+            + 0.10 * COALESCE(score_besuch, 0)
+)       ::numeric, 4) AS score_gesamt
 
     FROM teil_scores
 

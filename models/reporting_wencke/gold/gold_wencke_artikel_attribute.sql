@@ -62,6 +62,7 @@ values_long AS (
             ('art_transporttemperatur_bis', s.art_transporttemperatur_bis::text),
 
             ('art_ean_code', s.art_ean_code::text),
+            ('art_artikel_partner', s.art_artikel_partner::text),
             ('art_sort_kz', s.art_sort_kz::text),
             ('art_pauschalartikel', s.art_pauschalartikel::text),
             ('art_pflege_divisor', s.art_pflege_divisor::text),
@@ -216,6 +217,10 @@ golden_values AS (
         MAX(value) FILTER (
             WHERE field_name = 'art_ean_code'
         ) AS art_ean_code,
+
+        MAX(value) FILTER (
+            WHERE field_name = 'art_artikel_partner'
+        ) AS art_artikel_partner,
 
         MAX(value) FILTER (
             WHERE field_name = 'art_sort_kz'
@@ -595,6 +600,7 @@ SELECT
     -- ========================================================
 
     g.art_ean_code,
+    g.art_artikel_partner,
     g.art_sort_kz,
     g.art_pauschalartikel,
     g.art_pflege_divisor,

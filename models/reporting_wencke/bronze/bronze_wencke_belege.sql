@@ -21,6 +21,8 @@ SELECT
     bel_project_nr,
     bel_oe_5,
     bel_oe_6,
+    bel_oe_7,
+    bel_oe_8,
     bel_beleg_bonus,
     bel_filiale,
     bel_liefernde_filiale,
