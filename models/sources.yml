@@ -37,6 +37,7 @@ sources:
 
       #wencke
       - name: wencke_lv_adressen_geo
+      - name: wencke_lv_ansprechpartner
       - name: wencke_lv_belege
       - name: wencke_lv_belege_reklamation
       - name: wencke_lv_belege_positionen
